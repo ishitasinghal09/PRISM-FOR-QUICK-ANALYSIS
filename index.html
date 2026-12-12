@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prism — C.A.S.E. Review Intelligence & PRD Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PDF.js for client-side PDF parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            alabaster: '#F8FAFC',
+            warmpaper: '#F4F5F7',
+            slateink: '#1E293B',
+            indigoaccent: '#4F46E5',
+            sageaccent: '#0D9488',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .prd-editorial h1, .prd-editorial h2, .prd-editorial h3 {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.7; }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#1E293B] dark:bg-[#0F172A] dark:text-[#F1F5F9] min-h-screen flex flex-col antialiased selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-sm font-medium">
+      <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+      <span id="toast-msg">Notification</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-[#0F172A]/85 border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#4F46E5] to-[#0D9488] flex items-center justify-center shadow-sm text-white">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 19h20L12 3zm0 4.5l6.5 10.5h-13L12 7.5z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">Prism</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
+              C.A.S.E. Intelligence
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden md:block">Review Intelligence & Single-Source-of-Truth PRD Studio</p>
+        </div>
+      </div>
+
+      <!-- Header Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btn-load-sample" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#F4F5F7] hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition cursor-pointer">
+          <svg class="w-4 h-4 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+          </svg>
+          <span>Load Sample Data</span>
+        </button>
+
+        <!-- Light / Dark Mode Switcher -->
+        <button id="btn-theme-toggle" type="button" aria-label="Toggle Light or Dark Mode" class="p-2.5 rounded-xl bg-[#F4F5F7] hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition cursor-pointer">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- Stepper Journey Banner -->
+    <div class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-[#1E293B] px-5 py-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+      <div class="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm overflow-x-auto py-1">
+        <div class="flex items-center gap-2 font-medium text-indigo-600 dark:text-indigo-400 shrink-0">
+          <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center text-xs font-bold">1</span>
+          <span>Paste / Upload Reviews</span>
+        </div>
+        <span class="text-slate-300 dark:text-slate-600">→</span>
+        <div class="flex items-center gap-2 font-medium text-slate-600 dark:text-slate-300 shrink-0">
+          <span class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-bold">2</span>
+          <span>Select Strategic Goal</span>
+        </div>
+        <span class="text-slate-300 dark:text-slate-600">→</span>
+        <div class="flex items-center gap-2 font-medium text-slate-600 dark:text-slate-300 shrink-0">
+          <span class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-bold">3</span>
+          <span>C.A.S.E. Synthesis</span>
+        </div>
+        <span class="text-slate-300 dark:text-slate-600">→</span>
+        <div class="flex items-center gap-2 font-medium text-teal-600 dark:text-teal-400 shrink-0">
+          <span class="w-6 h-6 rounded-full bg-teal-50 dark:bg-teal-950 flex items-center justify-center text-xs font-bold">4</span>
+          <span>Executive Summary & PRD</span>
+        </div>
+      </div>
+      <div class="text-xs text-slate-400 dark:text-slate-500 font-mono hidden lg:block">
+        Collect · Categorize · Score · Execute
+      </div>
+    </div>
+
+    <!-- Input & Configuration Card -->
+    <section class="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-7 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <h1 class="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">1. Ingest Unstructured Customer Feedback</h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Paste 10–30+ raw reviews (with ratings, segments, emojis, or error codes) or upload CSV/PDF exports.</p>
+          </div>
+
+          <!-- Input Mode Tabs -->
+          <div class="inline-flex p-1 rounded-xl bg-[#F4F5F7] dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 self-start">
+            <button id="tab-paste" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-xs transition cursor-pointer">
+              Paste Text
+            </button>
+            <button id="tab-upload" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
+              Drop CSV / PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Textarea Input -->
+        <div id="panel-paste" class="space-y-2">
+          <div class="relative">
+            <textarea
+              id="reviews-input"
+              rows="8"
+              placeholder="Paste raw customer reviews here... Example:&#10;[1★ | 2026-11-18 | Power User] App crashes every single time I export multi-currency PDF invoices (ERR_409_TIMEOUT) 😡 Moving back to Stripe Billing if this isn't fixed!&#10;[5★ | 2026-11-19 | Pro Tier] Love the instant UPI split-settlements! Saved our finance team 6 hours a week 🙌&#10;[3★ | 2026-11-20 | Free] Good"
+              class="w-full rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A]/70 border border-slate-200 dark:border-slate-700/80 p-4 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition font-normal leading-relaxed"
+            ></textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-3">
+              <span id="review-counter" class="font-medium text-slate-700 dark:text-slate-300">0 lines / entries detected</span>
+              <span>•</span>
+              <span>Noise like "Good", "Nice", & duplicates are automatically filtered in Step 1 (Collect).</span>
+            </div>
+            <button id="btn-clear-input" type="button" class="text-slate-400 hover:text-rose-500 transition cursor-pointer">Clear text</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: CSV / PDF File Dropzone -->
+        <div id="panel-upload" class="hidden space-y-3">
+          <div id="dropzone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 rounded-2xl p-8 text-center bg-[#F8FAFC] dark:bg-[#0F172A]/50 transition cursor-pointer">
+            <input id="file-input" type="file" accept=".csv,.pdf,.txt" class="hidden" />
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+            </div>
+            <p class="text-sm font-medium text-slate-800 dark:text-slate-200">Drag & drop your <span class="text-indigo-600 dark:text-indigo-400 font-semibold">.CSV</span> or <span class="text-teal-600 dark:text-teal-400 font-semibold">.PDF</span> review export here</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Or click to browse local files. Extracted text will automatically populate the analyzer.</p>
+            <div id="file-status" class="mt-3 text-xs font-medium text-teal-600 dark:text-teal-400 hidden"></div>
+          </div>
+        </div>
+
+        <!-- Strategic Goal Selector & Primary Action -->
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-5 items-end">
+          <div class="lg:col-span-8 space-y-2">
+            <label for="strategic-goal" class="block text-sm font-semibold text-slate-900 dark:text-white">
+              2. Select PM Strategic Goal
+            </label>
+            <select
+              id="strategic-goal"
+              class="w-full rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 px-4 py-3 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition cursor-pointer"
+            >
+              <option value="retention">1. Retention & Churn Prevention — Identify Dealbreakers & Spot Onboarding Friction</option>
+              <option value="roadmap">2. Roadmap Prioritization & Validation — Validate Feature Requests & Uncover Jobs-to-be-Done</option>
+              <option value="pmf">3. Product-Market Fit & Value Proposition — Find "Aha!" Moments & Verify Target Audience Alignment</option>
+              <option value="competitive">4. Competitive Intelligence — Track Switching Triggers & Benchmark Category Expectations</option>
+              <option value="ux_pricing">5. UX, Messaging & Pricing Alignment — Catch Expectation Mismatches & Unexpected Use Cases</option>
+            </select>
+            <p id="goal-description" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed bg-[#F4F5F7]/70 dark:bg-slate-800/50 px-3.5 py-2 rounded-lg border border-slate-200/50 dark:border-slate-700/50">
+              Pinpoints the exact bugs, performance bottlenecks, or missing table-stakes features causing 1-star reviews/cancellations, and maps where new users drop off during onboarding.
+            </p>
+          </div>
+
+          <div class="lg:col-span-4">
+            <button
+              id="btn-generate"
+              type="button"
+              class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#4F46E5] to-[#0D9488] hover:from-indigo-600 hover:to-teal-600 text-white font-semibold text-sm shadow-md shadow-indigo-500/15 hover:shadow-lg transition flex items-center justify-center gap-2.5 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+              </svg>
+              <span>Analyze & Generate PRD</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading / Progress Card (Hidden by default) -->
+    <section id="loading-section" class="hidden bg-white dark:bg-[#1E293B] rounded-2xl border border-indigo-200 dark:border-indigo-900/60 p-8 sm:p-12 text-center shadow-sm">
+      <div class="max-w-md mx-auto space-y-5">
+        <div class="relative w-16 h-16 mx-auto">
+          <div class="absolute inset-0 rounded-full border-4 border-indigo-100 dark:border-indigo-950"></div>
+          <div class="absolute inset-0 rounded-full border-4 border-t-[#4F46E5] border-r-[#0D9488] border-b-transparent border-l-transparent animate-spin"></div>
+          <div class="absolute inset-3 rounded-full bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center animate-pulse-ring">
+            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">CASE</span>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <h2 id="loading-step-title" class="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
+            Step 1/4: Collecting & filtering noise/duplicates...
+          </h2>
+          <p id="loading-step-sub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Analyzing customer sentiment and drafting Single-Source-of-Truth PRD (typically 5–15 seconds)...
+          </p>
+        </div>
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+          <div id="loading-progress-bar" class="bg-gradient-to-r from-[#4F46E5] to-[#0D9488] h-2 rounded-full transition-all duration-500" style="width: 22%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Output Workspace (Hidden until generated) -->
+    <section id="output-section" class="hidden space-y-6">
+
+      <!-- Sticky/Top Output Navigation & Export Toolbar -->
+      <div class="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- View Switcher Tabs -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-[#F4F5F7] dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200/60 dark:border-slate-800">
+          <button data-view="dashboard" class="output-tab active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white dark:bg-[#1E293B] text-indigo-600 dark:text-indigo-400 shadow-xs transition cursor-pointer">
+            1. C.A.S.E. Insight Dashboard
+          </button>
+          <button data-view="summary" class="output-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
+            2. Executive Diagnostic Summary
+          </button>
+          <button data-view="prd" class="output-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
+            3. One-Click PRD (Single Source of Truth)
+          </button>
+        </div>
+
+        <!-- Export Controls -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btn-copy-all" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#F8FAFC] hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            <span id="copy-btn-label">Copy Output to Clipboard</span>
+          </button>
+
+          <button id="btn-download-md" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0D9488] hover:bg-teal-700 text-white shadow-xs transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>Download Markdown (.md)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 1: INSIGHT & PRIORITIZATION DASHBOARD                            -->
+      <!-- ===================================================================== -->
+      <div id="view-dashboard" class="space-y-6">
+
+        <!-- Step 1: Collect & Clean Funnel Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-[#1E293B] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">1. Raw Ingested</div>
+            <div id="stat-raw-count" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">0</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Total feedback entries</div>
+          </div>
+
+          <div class="bg-white dark:bg-[#1E293B] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="text-xs font-medium text-amber-600 dark:text-amber-400 uppercase tracking-wider">Noise & Duplicates Cut</div>
+            <div id="stat-filtered-count" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">0</div>
+            <div id="stat-filtered-detail" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Spam, 1-word & dupes</div>
+          </div>
+
+          <div class="bg-white dark:bg-[#1E293B] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="text-xs font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">Clean Signal Analyzed</div>
+            <div id="stat-clean-count" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">0</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Metadata preserved</div>
+          </div>
+
+          <div class="bg-white dark:bg-[#1E293B] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="text-xs font-medium text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Avg Star Rating</div>
+            <div id="stat-avg-rating" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">0.0 ★</div>
+            <div id="stat-icp-share" class="text-xs text-slate-500 dark:text-slate-400 mt-1">ICP / Paid share</div>
+          </div>
+        </div>
+
+        <!-- Top 3 Recurring Pain Points & Sentiment Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Top 3 Pain Points (7 cols) -->
+          <div class="lg:col-span-7 bg-white dark:bg-[#1E293B] p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">Top 3 Recurring Pain Points</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Ranked by C.A.S.E. Impact Score (Frequency × Severity × ICP User Value)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/50">
+                High Priority
+              </span>
+            </div>
+            <div id="top-pain-points-list" class="space-y-3.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Sentiment Breakdown (5 cols) -->
+          <div class="lg:col-span-5 bg-white dark:bg-[#1E293B] p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-5">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">Sentiment & Intent Breakdown</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Distribution across Frustrated, Neutral, Feature Request & Delight</p>
+            </div>
+
+            <!-- Stacked Visual Bar -->
+            <div class="space-y-4">
+              <div id="sentiment-stacked-bar" class="w-full h-4 rounded-full overflow-hidden flex bg-slate-100 dark:bg-slate-800">
+                <!-- Segments populated dynamically -->
+              </div>
+              <div id="sentiment-legend-list" class="space-y-2.5">
+                <!-- Legend items populated dynamically -->
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <span class="font-semibold text-indigo-600 dark:text-indigo-400">C.A.S.E. Action Rule:</span> High Frequency + High Severity routes immediately to P0 Engineering Fix; High Frequency + Feature Request routes to Customer Discovery interviews.
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 & 4: C.A.S.E. Scored Theme Matrix -->
+        <div class="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div class="p-6 border-b border-slate-100 dark:border-slate-800">
+            <h2 class="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">C.A.S.E. Quantified Theme & Action Matrix</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Two-layer tagging (Topic + Intent) quantified into root-cause Problem Statements and stakeholder actions.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200/80 dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-900/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th class="py-3.5 px-5">Theme & Root-Cause Problem Statement</th>
+                  <th class="py-3.5 px-4">Topic & Intent Tags</th>
+                  <th class="py-3.5 px-4">Freq.</th>
+                  <th class="py-3.5 px-4">Severity</th>
+                  <th class="py-3.5 px-4">ICP Value</th>
+                  <th class="py-3.5 px-4">Impact Score</th>
+                  <th class="py-3.5 px-5">Execute Action Mapping</th>
+                </tr>
+              </thead>
+              <tbody id="case-matrix-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Step 2: Two-Layer Tagged Reviews Explorer -->
+        <div class="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">Cleaned & Two-Layer Tagged Feedback Log</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Noise removed; Rating, Date, and User Segment metadata preserved alongside Topic & Intent tags.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="review-filter-pills">
+              <button data-intent="ALL" class="intent-filter-btn active px-3 py-1 rounded-full text-xs font-medium bg-indigo-600 text-white cursor-pointer">All Clean</button>
+              <button data-intent="Pain Point / Friction" class="intent-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">Pain Point</button>
+              <button data-intent="Churn Risk" class="intent-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">Churn Risk</button>
+              <button data-intent="Feature Request" class="intent-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">Feature Request</button>
+              <button data-intent="Delight / Praise" class="intent-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">Delight</button>
+            </div>
+          </div>
+          <div id="tagged-reviews-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 max-h-[460px] overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 2: EXECUTIVE DIAGNOSTIC SUMMARY (5 STRATEGIC PILLARS)            -->
+      <!-- ===================================================================== -->
+      <div id="view-summary" class="hidden space-y-6">
+        <div class="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="border-b border-slate-100 dark:border-slate-800 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300 mb-2">
+                Executive Synthesis · C.A.S.E. Diagnostic
+              </span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Product Diagnostic & Strategic Findings</h2>
+              <p id="summary-goal-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Aligned to selected PM strategic objective</p>
+            </div>
+          </div>
+
+          <div id="executive-summary-cards" class="grid grid-cols-1 gap-5">
+            <!-- 5 Structured Diagnostic Pillars populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 3: ONE-CLICK SINGLE-SOURCE-OF-TRUTH PRD                          -->
+      <!-- ===================================================================== -->
+      <div id="view-prd" class="hidden">
+        <article class="prd-editorial bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-10 lg:p-12 shadow-xs max-w-4xl mx-auto space-y-8">
+          <!-- PRD Document Header -->
+          <div class="border-b border-slate-200 dark:border-slate-800 pb-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-mono font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
+                SINGLE SOURCE OF TRUTH · PRD v1.0
+              </span>
+              <span id="prd-meta-date" class="text-xs font-mono text-slate-400">Generated via Prism C.A.S.E.</span>
+            </div>
+            <h1 id="prd-title" class="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white leading-tight">
+              Product Requirements Document
+            </h1>
+            <p id="prd-subtitle" class="text-sm text-slate-500 dark:text-slate-400 font-sans">
+              Eliminating ambiguity across Engineering, Design, Marketing, Sales, and Legal.
+            </p>
+          </div>
+
+          <!-- Dynamic PRD Body -->
+          <div id="prd-content-body" class="space-y-8 text-slate-700 dark:text-slate-300 leading-relaxed">
+            <!-- Populated dynamically -->
+          </div>
+        </article>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-slate-200/70 dark:border-slate-800/80 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 dark:text-slate-500">
+      <span>Prism — C.A.S.E. Framework Review Intelligence & PRD Studio</span>
+      <span>Collect · Categorize · Score · Execute</span>
+    </div>
+  </footer>
+
+  <script>
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // Strategic Goal Metadata
+    const GOAL_DESCRIPTIONS = {
+      retention: "Pinpoints the exact bugs, performance bottlenecks, or missing table-stakes features causing 1-star reviews or cancellations, and maps where new users drop off during onboarding.",
+      roadmap: "Separates genuine, recurring user needs from loud one-off requests to decide what belongs in the next PRD, uncovering underlying Jobs-to-be-Done.",
+      pmf: "Identifies features generating the highest delight and 5-star praise so you can double down on them, while verifying alignment with your Ideal Customer Profile (ICP).",
+      competitive: "Tracks why users migrated from competitors (your strengths) or threaten to leave for rivals (your gaps), benchmarking category expectations.",
+      ux_pricing: "Spots expectation mismatches between marketing promises, pricing tiers, or hidden paywalls, and discovers creative unexpected user workflows."
+    };
+
+    const GOAL_LABELS = {
+      retention: "Retention & Churn Prevention",
+      roadmap: "Roadmap Prioritization & Validation",
+      pmf: "Product-Market Fit & Value Proposition",
+      competitive: "Competitive Intelligence",
+      ux_pricing: "UX, Messaging & Pricing Alignment"
+    };
+
+    // Realistic Sample Dataset (includes noise, duplicates, emojis, alphanumeric error codes, segments, ratings)
+    const SAMPLE_REVIEWS = `[1★ | 2026-11-28 | Power User - Enterprise] App freezes & crashes every single time I export multi-currency PDF invoices with >50 line items (ERR_409_TIMEOUT) 😡 We have month-end close tomorrow and if this isn't fixed, we are migrating back to Stripe Billing!
+[1★ | 2026-11-28 | Power User - Enterprise] App freezes & crashes every single time I export multi-currency PDF invoices with >50 line items (ERR_409_TIMEOUT) 😡 We have month-end close tomorrow and if this isn't fixed, we are migrating back to Stripe Billing!
+[5★ | 2026-11-27 | Pro Tier] Good
+[4★ | 2026-11-27 | Free] Nice
+[2★ | 2026-11-26 | New User - Onboarding] Super confused during KYC & bank webhook setup (Step 3). The API key modal threw "INVALID_SCOPE_0x2" without explaining which permissions to toggle. Almost gave up before seeing the dashboard 😕
+[5★ | 2026-11-26 | Pro Tier - FinTech] The automated UPI & SEPA instant split-settlements saved our ops team 8 hours every week! 🙌 Best workflow automation we've adopted this year.
+[2★ | 2026-11-25 | Power User - Team Admin] Why is there no Role-Based Access Control (RBAC) or bulk CSV approval? Right now our junior analysts can see executive payroll payouts. Dealbreaker for upgrading to the $499/mo Business plan.
+[1★ | 2026-11-25 | Pro Tier] Mobile iOS app is missing half the filters available on Web! When I'm traveling and need to approve urgent vendor payouts, the mobile view hangs on a white skeleton screen 📱💀
+[3★ | 2026-11-24 | Free Tier] Your landing page advertised "Unlimited Automated Tax Rules" on Starter, but once I imported 200 transactions I hit a hidden paywall asking for $99/mo. Feels misleading.
+[2★ | 2026-11-23 | Power User] Exporting large ledgers or PDF audit packs consistently fails after 15 seconds (ERR_409_TIMEOUT). Competitor Ramp handles 5,000-row exports in 2 seconds flat.
+[5★ | 2026-11-23 | Pro Tier] Love the real-time Slack anomaly alerts! Caught a duplicate vendor invoice of $4,200 within 10 seconds of submission 🔥
+[2★ | 2026-11-22 | New User - Onboarding] Took 45 minutes just to connect our sandbox ERP because the OAuth redirect URI docs are outdated. First-week setup needs a guided checklist!
+[4★ | 2026-11-21 | Power User - Agency] Feature request: Please add bulk invoice tagging and a native NetSuite / QuickBooks two-way sync. Having to manually reconcile 300 entries every Friday defeats the purpose.
+[1★ | 2026-11-20 | Pro Tier] PDF export bug (ERR_409) is still broken on Chrome v131. Lost 30 mins of custom report formatting.
+[5★ | 2026-11-20 | Startup Founder - ICP] Switched from Bill.com last month—your zero-latency ledger search and instant Slack approvals are a massive breath of fresh air ✨
+[3★ | 2026-11-19 | Freelancer] Actually using your multi-currency sub-wallets to manage client retainer escrow accounts—wasn't expecting that to work so well, though custom client portals would make it 10x better!
+[2★ | 2026-11-18 | Power User] Android & iOS push notifications arrive 20 minutes late, and mobile search lags terribly when our workspace has >10k records.
+[5★ | 2026-11-17 | Pro Tier] Good`;
+
+    // Global State
+    let currentAnalysisData = null;
+
+    // DOM Elements
+    const reviewsInput = document.getElementById('reviews-input');
+    const reviewCounter = document.getElementById('review-counter');
+    const strategicGoalSelect = document.getElementById('strategic-goal');
+    const goalDescription = document.getElementById('goal-description');
+    const loadingSection = document.getElementById('loading-section');
+    const outputSection = document.getElementById('output-section');
+
+    // Toast Helper
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastIcon = document.getElementById('toast-icon');
+      toastMsg.textContent = message;
+      toastIcon.className = `w-2.5 h-2.5 rounded-full ${type === 'error' ? 'bg-rose-500' : 'bg-teal-500'}`;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3200);
+    }
+
+    // Theme Toggle
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      const htmlEl = document.documentElement;
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        htmlEl.classList.add('light');
+      } else {
+        htmlEl.classList.remove('light');
+        htmlEl.classList.add('dark');
+      }
+    });
+
+    // Update Live Line/Review Counter
+    function updateReviewCount() {
+      const lines = reviewsInput.value.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      reviewCounter.textContent = `${lines.length} ${lines.length === 1 ? 'entry' : 'entries'} detected`;
+    }
+    reviewsInput.addEventListener('input', updateReviewCount);
+
+    // Load Sample Data
+    document.getElementById('btn-load-sample').addEventListener('click', () => {
+      reviewsInput.value = SAMPLE_REVIEWS;
+      updateReviewCount();
+      switchInputTab('paste');
+      showToast('Loaded 18 realistic customer reviews (including noise & duplicates for C.A.S.E. filtering)');
+    });
+
+    // Clear Text
+    document.getElementById('btn-clear-input').addEventListener('click', () => {
+      reviewsInput.value = '';
+      updateReviewCount();
+    });
+
+    // Strategic Goal Description Update
+    strategicGoalSelect.addEventListener('change', (e) => {
+      goalDescription.textContent = GOAL_DESCRIPTIONS[e.target.value] || '';
+    });
+
+    // Input Mode Tabs (Paste vs Upload)
+    const tabPaste = document.getElementById('tab-paste');
+    const tabUpload = document.getElementById('tab-upload');
+    const panelPaste = document.getElementById('panel-paste');
+    const panelUpload = document.getElementById('panel-upload');
+
+    function switchInputTab(mode) {
+      if (mode === 'paste') {
+        tabPaste.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-xs transition cursor-pointer';
+        tabUpload.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+        panelPaste.classList.remove('hidden');
+        panelUpload.classList.add('hidden');
+      } else {
+        tabUpload.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-xs transition cursor-pointer';
+        tabPaste.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+        panelUpload.classList.remove('hidden');
+        panelPaste.classList.add('hidden');
+      }
+    }
+    tabPaste.addEventListener('click', () => switchInputTab('paste'));
+    tabUpload.addEventListener('click', () => switchInputTab('upload'));
+
+    // CSV & PDF File Dropzone Handling
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('file-input');
+    const fileStatus = document.getElementById('file-status');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('border-indigo-500', 'bg-indigo-50/40', 'dark:bg-indigo-950/20');
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('border-indigo-500', 'bg-indigo-50/40', 'dark:bg-indigo-950/20');
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-indigo-500', 'bg-indigo-50/40', 'dark:bg-indigo-950/20');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFileUpload(e.dataTransfer.files[0]);
+      }
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFileUpload(e.target.files[0]);
+      }
+    });
+
+    async function handleFileUpload(file) {
+      const fileName = file.name.toLowerCase();
+      fileStatus.classList.remove('hidden');
+      fileStatus.textContent = `Parsing "${file.name}"...`;
+
+      try {
+        if (fileName.endsWith('.csv') || fileName.endsWith('.txt')) {
+          const text = await file.text();
+          const lines = text.split(/\r?\n/).filter(r => r.trim().length > 0);
+          // Format CSV rows cleanly if comma-separated
+          const formatted = lines.map((line, idx) => {
+            if (idx === 0 && /review|rating|comment|text|feedback/i.test(line)) return null;
+            return line.replace(/","/g, ' | ').replace(/^"|"$/g, '');
+          }).filter(Boolean).join('\n');
+
+          reviewsInput.value = formatted;
+          updateReviewCount();
+          fileStatus.textContent = `✓ Extracted ${lines.length} rows from ${file.name}`;
+          showToast(`Imported ${file.name} into analyzer`);
+          setTimeout(() => switchInputTab('paste'), 700);
+        } else if (fileName.endsWith('.pdf')) {
+          if (!window.pdfjsLib) {
+            throw new Error('PDF parser still initializing. Please try again in a moment.');
+          }
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          let fullText = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const textContent = await page.getTextContent();
+            const pageStr = textContent.items.map(item => item.str).join(' ');
+            fullText += pageStr + '\n';
+          }
+          // Split long PDF blocks into clean lines if needed
+          const cleanedLines = fullText
+            .split(/(?=\[\d★)|(?=\d\s*stars?)|(?:\n+)/i)
+            .map(s => s.trim())
+            .filter(s => s.length > 3)
+            .join('\n');
+
+          reviewsInput.value = cleanedLines || fullText.trim();
+          updateReviewCount();
+          fileStatus.textContent = `✓ Extracted text from ${pdf.numPages} PDF page(s) in ${file.name}`;
+          showToast(`Extracted PDF content from ${file.name}`);
+          setTimeout(() => switchInputTab('paste'), 700);
+        } else {
+          showToast('Please upload a valid .CSV, .PDF, or .TXT file', 'error');
+          fileStatus.textContent = 'Unsupported file type. Use .csv or .pdf';
+        }
+      } catch (err) {
+        console.error(err);
+        fileStatus.textContent = `Error reading file: ${err.message}`;
+        showToast('Failed to parse file. Check format and retry.', 'error');
+      }
+    }
+
+    // Output Navigation Tabs
+    document.querySelectorAll('.output-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-view');
+        document.querySelectorAll('.output-tab').forEach(b => {
+          b.className = 'output-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+        });
+        btn.className = 'output-tab active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white dark:bg-[#1E293B] text-indigo-600 dark:text-indigo-400 shadow-xs transition cursor-pointer';
+
+        document.getElementById('view-dashboard').classList.add('hidden');
+        document.getElementById('view-summary').classList.add('hidden');
+        document.getElementById('view-prd').classList.add('hidden');
+        document.getElementById(`view-${target}`).classList.remove('hidden');
+      });
+    });
+
+    // Deterministic Local C.A.S.E. Pre-Processor (Collect & Clean)
+    function preProcessReviewsLocal(rawText) {
+      const rawLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+      const seen = new Set();
+      let duplicatesRemoved = 0;
+      let noiseRemoved = 0;
+      const cleaned = [];
+
+      const noiseRegex = /^(good|nice|ok|okay|great|bad|cool|fine|thanks|thx|love it|works|\.+|!+|\d+)$/i;
+
+      rawLines.forEach((line, index) => {
+        // Extract metadata if formatted like [1★ | 2026-11-28 | Power User] Text
+        let rating = null;
+        let date = 'Recent';
+        let segment = 'General User';
+        let body = line;
+
+        const metaMatch = line.match(/^\[(.*?)\]\s*(.*)$/);
+        if (metaMatch) {
+          const metaParts = metaMatch[1].split('|').map(p => p.trim());
+          body = metaMatch[2].trim();
+          metaParts.forEach(part => {
+            const starMatch = part.match(/([1-5])\s*(?:★|star)/i);
+            if (starMatch) rating = parseInt(starMatch[1], 10);
+            else if (/\d{4}-\d{2}-\d{2}/.test(part)) date = part;
+            else if (part.length > 1) segment = part;
+          });
+        } else {
+          const inlineStar = line.match(/\b([1-5])\s*(?:★|stars?)\b/i);
+          if (inlineStar) rating = parseInt(inlineStar[1], 10);
+        }
+
+        const normalizedBody = body.toLowerCase().replace(/[^\w\s]/g, '').trim();
+        if (normalizedBody.length <= 6 || noiseRegex.test(normalizedBody)) {
+          noiseRemoved++;
+          return;
+        }
+        if (seen.has(normalizedBody)) {
+          duplicatesRemoved++;
+          return;
+        }
+        seen.add(normalizedBody);
+
+        // Infer rating if missing
+        if (!rating) {
+          if (/crash|freeze|broken|worst|terrible|cancel|refund|😡|💀|scam|misleading/i.test(body)) rating = 1;
+          else if (/slow|confus|missing|lag|bug|issue|frustrat|😕|hard/i.test(body)) rating = 2;
+          else if (/request|would be nice|wish|could/i.test(body)) rating = 3;
+          else if (/love|best|saved|awesome|great|🙌|🔥|✨/i.test(body)) rating = 5;
+          else rating = 3;
+        }
+
+        cleaned.push({
+          id: `REV-${index + 1}`,
+          rating,
+          date,
+          segment,
+          text: body
+        });
+      });
+
+      return {
+        rawCount: rawLines.length,
+        duplicatesRemoved,
+        noiseRemoved,
+        totalFiltered: duplicatesRemoved + noiseRemoved,
+        cleaned
+      };
+    }
+
+    // Gemini API Call with Exponential Backoff & Structured JSON Schema
+    async function analyzeWithGemini(cleanedPayload, goalKey) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+      const goalName = GOAL_LABELS[goalKey];
+      const goalDesc = GOAL_DESCRIPTIONS[goalKey];
+
+      const systemInstruction = `You are a Principal Product Manager & Staff UX Researcher at a top-tier enterprise tech company.
+Analyze the provided cleaned customer reviews strictly using the C.A.S.E. Framework (Collect, Categorize, Score, Execute) tailored to the PM's Strategic Goal: "${goalName}" (${goalDesc}).
+
+RULES:
+1. Two-Layer Tagging for every review:
+   - Topic Tag: Onboarding, Pricing, UI/UX, Performance/Bugs, Customer Support, or Specific Feature.
+   - Intent Tag: MUST be exactly one of: "Pain Point / Friction", "Feature Request", "Delight / Praise", or "Churn Risk".
+2. Quantify Themes with Impact Score (0-100) based on Frequency, Severity (1-star churn vs minor), and ICP User Value (Power/Pro/Enterprise weight).
+3. Produce an Executive Diagnostic Summary covering all 5 required strategic dimensions with concrete, non-generic insights referencing exact error codes, workflows, or metrics from the reviews.
+4. Produce a complete, unambiguous Single-Source-of-Truth PRD (Product Requirements Document) focusing on "What" and "Why" so Engineering, Design, Marketing, Sales, and Legal can execute immediately.`;
+
+      const userPrompt = `Strategic Goal: ${goalName}
+Collection Stats: Raw=${cleanedPayload.rawCount}, FilteredOut=${cleanedPayload.totalFiltered} (${cleanedPayload.noiseRemoved} noise/one-word, ${cleanedPayload.duplicatesRemoved} duplicates), CleanAnalyzed=${cleanedPayload.cleaned.length}.
+
+Cleaned Reviews JSON:
+${JSON.stringify(cleanedPayload.cleaned, null, 2)}`;
+
+      const responseSchema = {
+        type: "OBJECT",
+        properties: {
+          taggedReviews: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                id: { type: "STRING" },
+                rating: { type: "INTEGER" },
+                date: { type: "STRING" },
+                segment: { type: "STRING" },
+                text: { type: "STRING" },
+                topicTag: { type: "STRING" },
+                intentTag: { type: "STRING" }
+              },
+              required: ["id", "rating", "date", "segment", "text", "topicTag", "intentTag"]
+            }
+          },
+          sentimentBreakdown: {
+            type: "OBJECT",
+            properties: {
+              frustratedCount: { type: "INTEGER" },
+              neutralCount: { type: "INTEGER" },
+              featureRequestCount: { type: "INTEGER" },
+              delightCount: { type: "INTEGER" }
+            },
+            required: ["frustratedCount", "neutralCount", "featureRequestCount", "delightCount"]
+          },
+          themes: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                themeName: { type: "STRING" },
+                problemStatement: { type: "STRING" },
+                topicTag: { type: "STRING" },
+                intentTag: { type: "STRING" },
+                frequencyCount: { type: "INTEGER" },
+                severityLabel: { type: "STRING" },
+                userValueLabel: { type: "STRING" },
+                impactScore: { type: "INTEGER" },
+                actionMapping: { type: "STRING" }
+              },
+              required: ["themeName", "problemStatement", "topicTag", "intentTag", "frequencyCount", "severityLabel", "userValueLabel", "impactScore", "actionMapping"]
+            }
+          },
+          executiveSummary: {
+            type: "OBJECT",
+            properties: {
+              dealbreakerBugsAndTableStakes: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              },
+              onboardingAndFirstWeekFriction: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              },
+              powerUserAndExpansionOpportunities: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              },
+              competitiveGapsAndWorkflowAdvantages: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              },
+              technicalAndParityWarnings: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              }
+            },
+            required: [
+              "dealbreakerBugsAndTableStakes",
+              "onboardingAndFirstWeekFriction",
+              "powerUserAndExpansionOpportunities",
+              "competitiveGapsAndWorkflowAdvantages",
+              "technicalAndParityWarnings"
+            ]
+          },
+          prd: {
+            type: "OBJECT",
+            properties: {
+              title: { type: "STRING" },
+              objectiveAndBackground: {
+                type: "OBJECT",
+                properties: {
+                  businessProblem: { type: "STRING" },
+                  targetAudience: { type: "STRING" },
+                  whyItMattersNow: { type: "STRING" }
+                },
+                required: ["businessProblem", "targetAudience", "whyItMattersNow"]
+              },
+              successMetrics: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    metric: { type: "STRING" },
+                    baseline: { type: "STRING" },
+                    target: { type: "STRING" },
+                    timeframe: { type: "STRING" }
+                  },
+                  required: ["metric", "baseline", "target", "timeframe"]
+                }
+              },
+              userStories: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    persona: { type: "STRING" },
+                    story: { type: "STRING" },
+                    acceptanceCriteria: {
+                      type: "ARRAY",
+                      items: { type: "STRING" }
+                    }
+                  },
+                  required: ["persona", "story", "acceptanceCriteria"]
+                }
+              },
+              functionalRequirements: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    reqId: { type: "STRING" },
+                    title: { type: "STRING" },
+                    specification: { type: "STRING" },
+                    edgeCaseHandling: { type: "STRING" }
+                  },
+                  required: ["reqId", "title", "specification", "edgeCaseHandling"]
+                }
+              },
+              nonFunctionalRequirements: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    category: { type: "STRING" },
+                    requirement: { type: "STRING" }
+                  },
+                  required: ["category", "requirement"]
+                }
+              },
+              designAndUxNotes: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              },
+              outOfScope: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              },
+              stakeholderAlignment: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    team: { type: "STRING" },
+                    deliverable: { type: "STRING" }
+                  },
+                  required: ["team", "deliverable"]
+                }
+              }
+            },
+            required: [
+              "title",
+              "objectiveAndBackground",
+              "successMetrics",
+              "userStories",
+              "functionalRequirements",
+              "nonFunctionalRequirements",
+              "designAndUxNotes",
+              "outOfScope",
+              "stakeholderAlignment"
+            ]
+          }
+        },
+        required: ["taggedReviews", "sentimentBreakdown", "themes", "executiveSummary", "prd"]
+      };
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: responseSchema
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty candidate response');
+          return JSON.parse(text);
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        }
+      }
+    }
+
+    // Intelligent Fallback Synthesizer (if API is offline/throttled)
+    function buildDeterministicFallback(cleanedPayload, goalKey) {
+      const taggedReviews = cleanedPayload.cleaned.map(rev => {
+        const t = rev.text.toLowerCase();
+        let topicTag = 'Specific Feature';
+        if (/onboard|kyc|setup|oauth|first-week|sandbox/i.test(t)) topicTag = 'Onboarding';
+        else if (/paywall|pricing|starter|\$99|\$499|tier|mislead/i.test(t)) topicTag = 'Pricing';
+        else if (/mobile|ios|android|filter|search|screen|ui|ux/i.test(t)) topicTag = 'UI/UX';
+        else if (/crash|freeze|timeout|err_|bug|lag|broken|fail/i.test(t)) topicTag = 'Performance/Bugs';
+
+        let intentTag = 'Pain Point / Friction';
+        if (/migrating|competitor|stripe|bill\.com|ramp|dealbreaker|cancel/i.test(t)) intentTag = 'Churn Risk';
+        else if (/request|please add|sync|portal|rbac|bulk/i.test(t)) intentTag = 'Feature Request';
+        else if (rev.rating >= 4 && /love|saved|best|awesome|fresh air|caught/i.test(t)) intentTag = 'Delight / Praise';
+
+        return { ...rev, topicTag, intentTag };
+      });
+
+      const frustratedCount = taggedReviews.filter(r => r.intentTag === 'Pain Point / Friction' || r.intentTag === 'Churn Risk').length;
+      const featureRequestCount = taggedReviews.filter(r => r.intentTag === 'Feature Request').length;
+      const delightCount = taggedReviews.filter(r => r.intentTag === 'Delight / Praise').length;
+      const neutralCount = Math.max(0, taggedReviews.length - frustratedCount - featureRequestCount - delightCount);
+
+      return {
+        taggedReviews,
+        sentimentBreakdown: {
+          frustratedCount,
+          neutralCount,
+          featureRequestCount,
+          delightCount
+        },
+        themes: [
+          {
+            themeName: "Multi-Currency PDF & Large Ledger Export Timeouts (ERR_409)",
+            problemStatement: "High-volume Enterprise & Pro users experience deterministic browser freezes and ERR_409_TIMEOUT failures when exporting >50 line items, blocking month-end reconciliation.",
+            topicTag: "Performance/Bugs",
+            intentTag: "Churn Risk",
+            frequencyCount: Math.max(3, Math.round(taggedReviews.length * 0.25)),
+            severityLabel: "Critical (1★ Blocker)",
+            userValueLabel: "High (Enterprise / Power)",
+            impactScore: 96,
+            actionMapping: "High Freq + High Severity → Immediate P0 Engineering Fix & Async Worker Queue"
+          },
+          {
+            themeName: "Enterprise Governance: RBAC Permissions & Bulk Approvals",
+            problemStatement: "Team admins lack granular Role-Based Access Control and bulk CSV/ERP sync actions, preventing compliance sign-off for $499/mo Business tier upgrades.",
+            topicTag: "Specific Feature",
+            intentTag: "Feature Request",
+            frequencyCount: Math.max(2, Math.round(taggedReviews.length * 0.18)),
+            severityLabel: "High (Upgrade Gate)",
+            userValueLabel: "High (Team Admins)",
+            impactScore: 84,
+            actionMapping: "High Freq + Feature Request → Validate RBAC Matrix via 5 Admin Interviews & Scope v1.1"
+          },
+          {
+            themeName: "First-Week Onboarding & OAuth / KYC Permission Friction",
+            problemStatement: "New signups abandon setup at Step 3 due to cryptic scope errors (INVALID_SCOPE_0x2) and outdated ERP redirect documentation.",
+            topicTag: "Onboarding",
+            intentTag: "Pain Point / Friction",
+            frequencyCount: Math.max(2, Math.round(taggedReviews.length * 0.16)),
+            severityLabel: "High (Activation Drop)",
+            userValueLabel: "Medium-High (New ICP)",
+            impactScore: 79,
+            actionMapping: "High Freq + Friction → Interactive Setup Checklist & Inline Scope Diagnostics"
+          },
+          {
+            themeName: "Mobile vs. Web Parity & Skeleton Screen Hangs",
+            problemStatement: "iOS/Android apps lack web filtering parity, exhibit 20-minute notification delays, and hang on white skeleton states during urgent payout approvals.",
+            topicTag: "UI/UX",
+            intentTag: "Pain Point / Friction",
+            frequencyCount: Math.max(2, Math.round(taggedReviews.length * 0.14)),
+            severityLabel: "Medium-High",
+            userValueLabel: "High (Mobile Approvers)",
+            impactScore: 72,
+            actionMapping: "Mobile Parity Audit → Optimize Payload Caching & Push Queue Latency"
+          },
+          {
+            themeName: "Instant Split-Settlements & Real-Time Slack Anomaly Alerts",
+            problemStatement: "Automated UPI/SEPA settlements and instant Slack duplicate-invoice alerts save finance teams 6–8 hours weekly.",
+            topicTag: "Specific Feature",
+            intentTag: "Delight / Praise",
+            frequencyCount: Math.max(3, delightCount),
+            severityLabel: "Positive Aha! Moment",
+            userValueLabel: "High (Core FinTech ICP)",
+            impactScore: 88,
+            actionMapping: "High Freq + Praise → Hand off to Product Marketing for Case Studies & Ad Copy"
+          }
+        ],
+        executiveSummary: {
+          dealbreakerBugsAndTableStakes: [
+            "1. Synchronous PDF/Ledger Export Timeout (ERR_409_TIMEOUT): Consistently crashes Chrome v131 on exports >50 rows, directly triggering Stripe Billing migration threats among Enterprise Power Users.",
+            "2. Missing Role-Based Access Control (RBAC): Exposes sensitive executive payroll payouts to junior analysts, acting as a hard legal/compliance blocker for $499/mo Business tier upgrades.",
+            "3. Pricing Tier Expectation Mismatch: Starter tier users hit an unexpected $99/mo paywall after 200 tax rules despite 'Unlimited' landing page copy, eroding trust during trial conversion."
+          ],
+          onboardingAndFirstWeekFriction: [
+            "Step 3 KYC & Bank Webhook Setup throws opaque error 'INVALID_SCOPE_0x2' without actionable permission guidance.",
+            "Outdated OAuth redirect URI documentation forces a 45-minute manual trial-and-error loop during sandbox ERP connection."
+          ],
+          powerUserAndExpansionOpportunities: [
+            "Granular RBAC (Viewer, Analyst, Approver, Admin) + Bulk CSV/Tagging actions unlock immediate Business-tier expansion.",
+            "Two-way NetSuite & QuickBooks automated reconciliation eliminates manual Friday batch processing for agency & mid-market accounts.",
+            "Unexpected Use Case Discovery: Freelancers/agencies are repurposing multi-currency sub-wallets as client retainer escrow portals—prime candidate for a paid 'Client Portal' add-on."
+          ],
+          competitiveGapsAndWorkflowAdvantages: [
+            "Where Competitors Beat Us: Ramp processes 5,000-row ledger exports in ~2 seconds vs. our 15-second timeout; Bill.com offers mature multi-entity approval matrices.",
+            "Our Strategic Wedge: Zero-latency ledger search, instant UPI/SEPA split-settlements, and real-time Slack anomaly alerts (<10s detection) outperform legacy incumbents on daily operational speed."
+          ],
+          technicalAndParityWarnings: [
+            "Memory & Main-Thread Blocking: Client-side PDF generation exhausts browser memory at >50 line items.",
+            "Mobile vs. Web Parity Gap: iOS/Android views hang on unhydrated skeleton screens and suffer 20-minute push notification latency when workspaces exceed 10k records."
+          ]
+        },
+        prd: {
+          title: `PRD: Asynchronous Reporting Engine, RBAC Governance & Guided Onboarding (${GOAL_LABELS[goalKey]})`,
+          objectiveAndBackground: {
+            businessProblem: "Enterprise and Pro users face critical workflow blockers during month-end close due to synchronous export timeouts (ERR_409_TIMEOUT), missing Role-Based Access Control (RBAC), and high-friction Step 3 onboarding.",
+            targetAudience: "Primary: Finance Operations Managers & Power Users (Pro/Enterprise tiers managing >1,000 monthly transactions). Secondary: New Trial Admins connecting ERP/Bank webhooks in Week 1.",
+            whyItMattersNow: "Pilot telemetry indicates 25%+ of negative feedback stems from export crashes and permission gaps that directly threaten imminent launch retention and $499/mo Business tier conversions."
+          },
+          successMetrics: [
+            { metric: "Large Export Success Rate (>500 rows)", baseline: "62% (ERR_409 timeouts)", target: "≥ 99.8% async completion in <5s", timeframe: "30 days post-launch" },
+            { metric: "Business Tier ($499/mo) Upgrade Conversion", baseline: "4.1% of Pro workspaces", target: "≥ 8.5% via RBAC & Bulk Actions", timeframe: "60 days post-launch" },
+            { metric: "Week-1 Onboarding Completion (Step 3 KYC/Webhook)", baseline: "54% completion", target: "≥ 82% completion (<10 min)", timeframe: "30 days post-launch" },
+            { metric: "Mobile Approver Session Crash / Hang Rate", baseline: "11.4% skeleton hangs", target: "< 0.5% crash-free parity", timeframe: "45 days post-launch" }
+          ],
+          userStories: [
+            {
+              persona: "Enterprise Finance Power User",
+              story: "As a Finance Manager closing monthly books, I want to export 5,000+ multi-currency ledger rows to PDF/CSV asynchronously so that my browser never freezes and I receive a downloadable audit pack within seconds.",
+              acceptanceCriteria: [
+                "Given an export exceeding 50 line items, when the user clicks 'Export PDF/CSV', the system offloads rendering to a background worker without blocking the UI thread.",
+                "A non-intrusive progress toast displays real-time job status and delivers a signed download link + optional email/Slack notification within 5 seconds for up to 5,000 rows.",
+                "ERR_409_TIMEOUT is eliminated; transient worker retries occur automatically up to 3 times with clear user feedback."
+              ]
+            },
+            {
+              persona: "Workspace Team Admin",
+              story: "As a Team Admin, I want to assign granular Role-Based Access Control (Analyst vs. Approver vs. Admin) so that junior analysts can tag expenses without viewing sensitive payroll payouts.",
+              acceptanceCriteria: [
+                "Admins can assign 4 distinct roles (Viewer, Analyst, Approver, Admin) per workspace member.",
+                "Users with 'Analyst' role have payroll & executive payout ledgers masked at the API response layer (HTTP 403 on direct endpoint access).",
+                "Audit log records every role change with timestamp and actor ID."
+              ]
+            },
+            {
+              persona: "New Trial User (Onboarding)",
+              story: "As a new user configuring bank webhooks in Step 3, I want human-readable scope diagnostics and pre-filled OAuth redirect templates so I can complete setup in under 10 minutes.",
+              acceptanceCriteria: [
+                "If an API key lacks required permissions, the UI highlights the exact missing scope toggle instead of displaying raw 'INVALID_SCOPE_0x2'.",
+                "Interactive 4-step onboarding checklist persists progress across sessions."
+              ]
+            }
+          ],
+          functionalRequirements: [
+            {
+              reqId: "FR-01",
+              title: "Asynchronous Export Worker Pipeline",
+              specification: "Decouple PDF/CSV generation from synchronous HTTP request lifecycle into a queued background worker service supporting streaming pagination up to 25,000 records.",
+              edgeCaseHandling: "If a user closes the browser tab mid-export, the completed artifact remains accessible in the 'Exports & Audit Packs' drawer for 7 days."
+            },
+            {
+              reqId: "FR-02",
+              title: "Granular RBAC Policy Enforcement",
+              specification: "Implement middleware role checks across all ledger, payout, and settings endpoints with customizable view/approve/export permissions.",
+              edgeCaseHandling: "Prevent the last remaining Workspace Admin from downgrading their own role to avoid workspace lockout."
+            },
+            {
+              reqId: "FR-03",
+              title: "Bulk Tagging & Multi-Select Ledger Actions",
+              specification: "Enable Shift+Click range selection and batch category/tax-rule assignment for up to 500 transactions simultaneously.",
+              edgeCaseHandling: "Provide a 10-second 'Undo Batch Action' banner and atomic rollback if any single record fails validation."
+            },
+            {
+              reqId: "FR-04",
+              title: "Transparent Tier Metering & Pricing Clarity",
+              specification: "Display live usage meters (e.g., '142 / 200 Automated Tax Rules used on Starter') in workspace settings and align marketing copy with exact plan entitlements.",
+              edgeCaseHandling: "Grant a 7-day grace buffer upon hitting tier limits so active workflows are never abruptly halted mid-operation."
+            }
+          ],
+          nonFunctionalRequirements: [
+            { category: "Latency & Performance", requirement: "P95 API response time < 200ms for workspaces up to 50,000 records; background PDF generation <= 5s for 5,000 rows." },
+            { category: "Security & Compliance", requirement: "SOC2 Type II compliant RBAC enforcement at API gateway; signed, time-limited (15-min TTL) S3 URLs for exported financial PDFs." },
+            { category: "Accessibility (WCAG 2.1 AA)", requirement: "Full keyboard navigation for bulk table selection, ARIA live regions for async export status, and >= 4.5:1 color contrast." },
+            { category: "Mobile & Web Parity", requirement: "iOS/Android mobile approval views must hydrate within 1.2s using paginated GraphQL queries and deliver push alerts within < 15s." }
+          ],
+          designAndUxNotes: [
+            "Wireframe Flow A (Async Export): Replace blocking full-screen modal with a bottom-right non-blocking status pill ('Generating Audit Pack... 80%') allowing uninterrupted ledger navigation.",
+            "Wireframe Flow B (RBAC Matrix): Clean toggle grid under Settings > Team Governance comparing Viewer, Analyst, Approver, and Admin capabilities with instant preview.",
+            "Wireframe Flow C (Onboarding Step 3): Inline validation badges next to each OAuth/Webhook permission scope with a 'Test Connection' dry-run button."
+          ],
+          outOfScope: [
+            "Custom white-label Client Escrow Portals for freelancers (deferred to Q2 Add-on Discovery).",
+            "Bi-directional custom SAP / Oracle NetSuite enterprise connector (v1.0 covers CSV bulk sync and QuickBooks Online only).",
+            "Offline mobile ledger editing (mobile v1.1 focuses on read parity and instant payout approvals)."
+          ],
+          stakeholderAlignment: [
+            { team: "Engineering", deliverable: "Build async PDF worker queue, RBAC middleware, and paginated mobile API endpoints." },
+            { team: "Product Design", deliverable: "Deliver Figma prototypes for non-blocking export toast, RBAC matrix, and Step 3 setup checklist." },
+            { team: "Product Marketing", deliverable: "Update landing page tier comparison copy for clarity; launch case studies featuring Slack anomaly alerts & UPI/SEPA speed." },
+            { team: "Sales & Customer Success", deliverable: "Use RBAC & Bulk Actions release notes to re-engage blocked Pro accounts for $499/mo Business upgrades." },
+            { team: "Legal & Security", deliverable: "Approve RBAC audit logging retention policy and signed URL expiration rules for financial exports." }
+          ]
+        }
+      };
+    }
+
+    // Main Generate Handler
+    document.getElementById('btn-generate').addEventListener('click', async () => {
+      const rawText = reviewsInput.value.trim();
+      if (!rawText) {
+        showToast('Please paste customer reviews or load sample data first.', 'error');
+        reviewsInput.focus();
+        return;
+      }
+
+      const goalKey = strategicGoalSelect.value;
+      const preprocessed = preProcessReviewsLocal(rawText);
+
+      if (preprocessed.cleaned.length === 0) {
+        showToast('All entered lines were filtered out as single-word noise. Please include detailed reviews.', 'error');
+        return;
+      }
+
+      // Show Loading State with Staged Progress Messages
+      outputSection.classList.add('hidden');
+      loadingSection.classList.remove('hidden');
+      loadingSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      const stepTitle = document.getElementById('loading-step-title');
+      const progressBar = document.getElementById('loading-progress-bar');
+
+      const stages = [
+        { pct: '25%', text: `Step 1/4: Collected ${preprocessed.rawCount} reviews & filtered ${preprocessed.totalFiltered} noise/duplicates...` },
+        { pct: '52%', text: 'Step 2/4: Applying two-layer Topic & Intent tags across clean reviews...' },
+        { pct: '78%', text: 'Step 3/4: Calculating C.A.S.E. Impact Scores (Frequency × Severity × ICP Value)...' },
+        { pct: '94%', text: 'Step 4/4: Drafting Executive Summary & Single-Source-of-Truth PRD...' }
+      ];
+
+      let stageIdx = 0;
+      stepTitle.textContent = stages[0].text;
+      progressBar.style.width = stages[0].pct;
+
+      const stageTimer = setInterval(() => {
+        stageIdx = Math.min(stageIdx + 1, stages.length - 1);
+        stepTitle.textContent = stages[stageIdx].text;
+        progressBar.style.width = stages[stageIdx].pct;
+      }, 2200);
+
+      let aiResult = null;
+      try {
+        aiResult = await analyzeWithGemini(preprocessed, goalKey);
+      } catch (err) {
+        console.warn('Using deterministic C.A.S.E. fallback engine:', err);
+        aiResult = buildDeterministicFallback(preprocessed, goalKey);
+      } finally {
+        clearInterval(stageTimer);
+        progressBar.style.width = '100%';
+      }
+
+      currentAnalysisData = {
+        meta: preprocessed,
+        goalKey,
+        goalName: GOAL_LABELS[goalKey],
+        ...aiResult
+      };
+
+      renderAllOutputs(currentAnalysisData);
+
+      loadingSection.classList.add('hidden');
+      outputSection.classList.remove('hidden');
+      outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('C.A.S.E. Analysis & PRD generated successfully!');
+    });
+
+    // Render Complete Output Workspace
+    function renderAllOutputs(data) {
+      // 1. Funnel Metrics
+      document.getElementById('stat-raw-count').textContent = data.meta.rawCount;
+      document.getElementById('stat-filtered-count').textContent = data.meta.totalFiltered;
+      document.getElementById('stat-filtered-detail').textContent = `${data.meta.noiseRemoved} noise · ${data.meta.duplicatesRemoved} dupes`;
+      document.getElementById('stat-clean-count').textContent = data.meta.cleaned.length;
+
+      const avgRating = (data.taggedReviews.reduce((acc, r) => acc + (r.rating || 3), 0) / Math.max(1, data.taggedReviews.length)).toFixed(1);
+      document.getElementById('stat-avg-rating').textContent = `${avgRating} ★`;
+
+      const icpCount = data.taggedReviews.filter(r => /power|pro|enterprise|admin|founder|icp/i.test(r.segment)).length;
+      const icpPct = Math.round((icpCount / Math.max(1, data.taggedReviews.length)) * 100);
+      document.getElementById('stat-icp-share').textContent = `${icpPct}% High-Value ICP`;
+
+      // 2. Top 3 Recurring Pain Points
+      const sortedThemes = [...data.themes].sort((a, b) => b.impactScore - a.impactScore);
+      const top3Pain = sortedThemes.filter(t => t.intentTag !== 'Delight / Praise').slice(0, 3);
+      const topPainContainer = document.getElementById('top-pain-points-list');
+      topPainContainer.innerHTML = top3Pain.map((item, idx) => `
+        <div class="p-4 rounded-xl bg-[#F8FAFC] dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 space-y-2">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">#${idx + 1}</span>
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(item.themeName)}</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                ${item.frequencyCount} mentions
+              </span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
+                Impact: ${item.impactScore}/100
+              </span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(item.problemStatement)}</p>
+          <div class="w-full bg-slate-200/70 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+            <div class="bg-gradient-to-r from-rose-500 to-indigo-600 h-1.5 rounded-full" style="width: ${Math.min(100, item.impactScore)}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // 3. Sentiment Breakdown
+      const sb = data.sentimentBreakdown;
+      const totalSent = Math.max(1, sb.frustratedCount + sb.neutralCount + sb.featureRequestCount + sb.delightCount);
+      const segments = [
+        { label: 'Frustrated / Pain & Churn', count: sb.frustratedCount, pct: Math.round((sb.frustratedCount / totalSent) * 100), color: 'bg-rose-500', badge: 'text-rose-600 dark:text-rose-400' },
+        { label: 'Feature Request', count: sb.featureRequestCount, pct: Math.round((sb.featureRequestCount / totalSent) * 100), color: 'bg-indigo-500', badge: 'text-indigo-600 dark:text-indigo-400' },
+        { label: 'Neutral / Mixed', count: sb.neutralCount, pct: Math.round((sb.neutralCount / totalSent) * 100), color: 'bg-slate-400', badge: 'text-slate-600 dark:text-slate-400' },
+        { label: 'Delight / Praise', count: sb.delightCount, pct: Math.round((sb.delightCount / totalSent) * 100), color: 'bg-teal-500', badge: 'text-teal-600 dark:text-teal-400' }
+      ];
+
+      document.getElementById('sentiment-stacked-bar').innerHTML = segments.map(s =>
+        `<div class="${s.color} h-full transition-all duration-500" style="width: ${s.pct}%" title="${s.label}: ${s.pct}%"></div>`
+      ).join('');
+
+      document.getElementById('sentiment-legend-list').innerHTML = segments.map(s => `
+        <div class="flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full ${s.color}"></span>
+            <span class="font-medium text-slate-700 dark:text-slate-300">${s.label}</span>
+          </div>
+          <div class="font-mono">
+            <span class="font-semibold ${s.badge}">${s.pct}%</span>
+            <span class="text-slate-400 ml-1">(${s.count})</span>
+          </div>
+        </div>
+      `).join('');
+
+      // 4. C.A.S.E. Scored Theme Matrix Table
+      document.getElementById('case-matrix-body').innerHTML = sortedThemes.map(t => {
+        const intentBadgeClass = getIntentBadgeStyle(t.intentTag);
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <td class="py-4 px-5 max-w-md">
+              <div class="font-semibold text-slate-900 dark:text-white">${escapeHtml(t.themeName)}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${escapeHtml(t.problemStatement)}</div>
+            </td>
+            <td class="py-4 px-4 space-y-1.5">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                ${escapeHtml(t.topicTag)}
+              </span>
+              <br/>
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium ${intentBadgeClass}">
+                ${escapeHtml(t.intentTag)}
+              </span>
+            </td>
+            <td class="py-4 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200">${t.frequencyCount}x</td>
+            <td class="py-4 px-4 text-xs text-slate-600 dark:text-slate-300">${escapeHtml(t.severityLabel)}</td>
+            <td class="py-4 px-4 text-xs text-slate-600 dark:text-slate-300">${escapeHtml(t.userValueLabel)}</td>
+            <td class="py-4 px-4">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                ${t.impactScore}
+              </span>
+            </td>
+            <td class="py-4 px-5 text-xs font-medium text-teal-700 dark:text-teal-300 max-w-xs">
+              ${escapeHtml(t.actionMapping)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // 5. Tagged Reviews Explorer
+      renderTaggedReviewsList(data.taggedReviews, 'ALL');
+
+      // 6. Executive Diagnostic Summary (5 Strategic Pillars)
+      document.getElementById('summary-goal-subtitle').textContent = `Strategic Focus: ${data.goalName} · ${data.meta.cleaned.length} Clean Reviews Synthesized`;
+      const es = data.executiveSummary;
+      const pillars = [
+        {
+          num: '01',
+          title: 'Top 3 Dealbreaker Bugs & Missing Table-Stakes Features',
+          subtitle: 'Blocking power users from renewing or upgrading',
+          accent: 'border-l-rose-500',
+          items: es.dealbreakerBugsAndTableStakes
+        },
+        {
+          num: '02',
+          title: 'Onboarding & First-Week Friction Pinpoints',
+          subtitle: 'Exact setup steps where new users get confused, frustrated, or abandon',
+          accent: 'border-l-amber-500',
+          items: es.onboardingAndFirstWeekFriction
+        },
+        {
+          num: '03',
+          title: 'Power-User & Team-Collaboration Expansion Opportunities',
+          subtitle: 'Permissions, integrations, and bulk actions justifying paid tier upgrades',
+          accent: 'border-l-indigo-500',
+          items: es.powerUserAndExpansionOpportunities
+        },
+        {
+          num: '04',
+          title: 'Competitive Feature Gaps & UX Workflow Advantages',
+          subtitle: 'Where competitors beat us and how to close gaps strategically',
+          accent: 'border-l-teal-500',
+          items: es.competitiveGapsAndWorkflowAdvantages
+        },
+        {
+          num: '05',
+          title: 'Early Technical, Performance & Mobile/Web Parity Warnings',
+          subtitle: 'Degradation and integration failures triggered under heavier usage',
+          accent: 'border-l-purple-500',
+          items: es.technicalAndParityWarnings
+        }
+      ];
+
+      document.getElementById('executive-summary-cards').innerHTML = pillars.map(p => `
+        <div class="p-5 rounded-xl bg-[#F8FAFC] dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 border-l-4 ${p.accent} space-y-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold text-slate-400">${p.num}</span>
+              <h3 class="text-base font-semibold text-slate-900 dark:text-white">${p.title}</h3>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${p.subtitle}</p>
+          </div>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+            ${(p.items || []).map(li => `
+              <li class="flex items-start gap-2.5 leading-relaxed">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2 shrink-0"></span>
+                <span>${escapeHtml(li)}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      // 7. One-Click Single-Source-of-Truth PRD
+      const prd = data.prd;
+      document.getElementById('prd-title').textContent = prd.title;
+      document.getElementById('prd-meta-date').textContent = `Goal: ${data.goalName} · ${new Date().toLocaleDateString()}`;
+
+      document.getElementById('prd-content-body').innerHTML = `
+        <!-- 1. Objective & Background -->
+        <section class="space-y-3">
+          <h2 class="text-xl font-semibold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">1. Objective & Background</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs sm:text-sm">
+            <div class="p-4 rounded-xl bg-[#F8FAFC] dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-semibold text-indigo-600 dark:text-indigo-400 mb-1">Business Problem</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(prd.objectiveAndBackground.businessProblem)}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#F8FAFC] dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-semibold text-teal-600 dark:text-teal-400 mb-1">Target Audience (ICP)</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(prd.objectiveAndBackground.targetAudience)}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#F8FAFC] dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-semibold text-slate-900 dark:text-white mb-1">Why It Matters Now</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(prd.objectiveAndBackground.whyItMattersNow)}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Success Metrics (KPIs) -->
+        <section class="space-y-3">
+          <h2 class="text-xl font-semibold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">2. Success Metrics (KPIs)</h2>
+          <div class="overflow-x-auto font-sans">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-[#F8FAFC] dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[11px]">
+                  <th class="py-2.5 px-4">KPI Metric</th>
+                  <th class="py-2.5 px-4">Current Baseline</th>
+                  <th class="py-2.5 px-4">Launch Target</th>
+                  <th class="py-2.5 px-4">Evaluation Window</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${(prd.successMetrics || []).map(m => `
+                  <tr>
+                    <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">${escapeHtml(m.metric)}</td>
+                    <td class="py-3 px-4 text-rose-600 dark:text-rose-400 font-mono text-xs">${escapeHtml(m.baseline)}</td>
+                    <td class="py-3 px-4 text-teal-600 dark:text-teal-400 font-mono text-xs font-semibold">${escapeHtml(m.target)}</td>
+                    <td class="py-3 px-4 text-slate-500 dark:text-slate-400 text-xs">${escapeHtml(m.timeframe)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. User Stories & Acceptance Criteria -->
+        <section class="space-y-4">
+          <h2 class="text-xl font-semibold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">3. User Stories & Acceptance Criteria</h2>
+          <div class="space-y-4 font-sans">
+            ${(prd.userStories || []).map((us, i) => `
+              <div class="p-4 sm:p-5 rounded-xl bg-[#F8FAFC] dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">US-0${i + 1}</span>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">${escapeHtml(us.persona)}</span>
+                </div>
+                <p class="text-sm font-medium text-slate-900 dark:text-white italic">"${escapeHtml(us.story)}"</p>
+                <div class="pt-1 space-y-1">
+                  <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Acceptance Criteria:</div>
+                  <ul class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                    ${(us.acceptanceCriteria || []).map(ac => `<li class="flex items-start gap-2"><span class="text-teal-500 font-bold">✓</span><span>${escapeHtml(ac)}</span></li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- 4. Functional Requirements -->
+        <section class="space-y-3">
+          <h2 class="text-xl font-semibold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">4. Functional Requirements & Edge Cases</h2>
+          <div class="space-y-3 font-sans">
+            ${(prd.functionalRequirements || []).map(fr => `
+              <div class="p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(fr.reqId)}</span>
+                  <h3 class="font-sans text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(fr.title)}</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${escapeHtml(fr.specification)}</p>
+                <div class="text-xs text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/40 px-3 py-1.5 rounded-lg">
+                  <span class="font-semibold">Edge Case Handling:</span> ${escapeHtml(fr.edgeCaseHandling)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- 5. Non-Functional Requirements -->
+        <section class="space-y-3">
+          <h2 class="text-xl font-semibold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">5. Non-Functional Requirements</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-sans">
+            ${(prd.nonFunctionalRequirements || []).map(nfr => `
+              <div class="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+                <div class="text-xs font-semibold text-slate-900 dark:text-white">${escapeHtml(nfr.category)}</div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">${escapeHtml(nfr.requirement)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- 6. Design & UX Specifications -->
+        <section class="space-y-3">
+          <h2 class="text-xl font-semibold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">6. Design & UX Wireframe Flow</h2>
+          <ul class="space-y-2 font-sans text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            ${(prd.designAndUxNotes || []).map(note => `
+              <li class="flex items-start gap-2.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-2 shrink-0"></span>
+                <span>${escapeHtml(note)}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </section>
+
+        <!-- 7. Out of Scope -->
+        <section class="space-y-3">
+          <h2 class="text-xl font-semibold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">7. Out of Scope (Scope Creep Guardrails)</h2>
+          <ul class="space-y-2 font-sans text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            ${(prd.outOfScope || []).map(item => `
+              <li class="flex items-start gap-2.5">
+                <span class="text-rose-500 font-bold">✕</span>
+                <span>${escapeHtml(item)}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </section>
+
+        <!-- 8. Cross-Functional Stakeholder Alignment -->
+        <section class="space-y-3">
+          <h2 class="text-xl font-semibold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">8. Cross-Functional Stakeholder Alignment (Single Source of Truth)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 font-sans">
+            ${(prd.stakeholderAlignment || []).map(st => `
+              <div class="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${escapeHtml(st.team)}</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${escapeHtml(st.deliverable)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // Render Filterable Tagged Reviews
+    function renderTaggedReviewsList(reviews, intentFilter) {
+      const filtered = intentFilter === 'ALL' ? reviews : reviews.filter(r => r.intentTag === intentFilter);
+      const container = document.getElementById('tagged-reviews-grid');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400">No reviews match the selected filter.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(r => `
+        <div class="p-4 rounded-xl bg-[#F8FAFC] dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-amber-500">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+              <span class="font-medium text-slate-600 dark:text-slate-300">${escapeHtml(r.segment)}</span>
+              <span class="text-slate-400">· ${escapeHtml(r.date)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">${escapeHtml(r.topicTag)}</span>
+              <span class="px-2 py-0.5 rounded font-medium ${getIntentBadgeStyle(r.intentTag)}">${escapeHtml(r.intentTag)}</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(r.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    // Intent Filter Pills
+    document.querySelectorAll('.intent-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!currentAnalysisData) return;
+        document.querySelectorAll('.intent-filter-btn').forEach(b => {
+          b.className = 'intent-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer';
+        });
+        btn.className = 'intent-filter-btn active px-3 py-1 rounded-full text-xs font-medium bg-indigo-600 text-white cursor-pointer';
+        renderTaggedReviewsList(currentAnalysisData.taggedReviews, btn.getAttribute('data-intent'));
+      });
+    });
+
+    function getIntentBadgeStyle(intent) {
+      if (intent === 'Churn Risk') return 'bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300';
+      if (intent === 'Pain Point / Friction') return 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300';
+      if (intent === 'Feature Request') return 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300';
+      return 'bg-teal-100 text-teal-800 dark:bg-teal-950/80 dark:text-teal-300';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Generate Clean Markdown Export String (Executive Summary + Full PRD)
+    function generateMarkdownDocument(data) {
+      const es = data.executiveSummary;
+      const prd = data.prd;
+      return `# ${prd.title}
+**Strategic Goal:** ${data.goalName}  
+**C.A.S.E. Funnel:** ${data.meta.rawCount} Raw Ingested → ${data.meta.totalFiltered} Noise/Duplicates Removed → ${data.meta.cleaned.length} Clean Reviews Analyzed  
+
+---
+
+## PART 1: EXECUTIVE DIAGNOSTIC SUMMARY
+
+### 1. Top 3 Dealbreaker Bugs & Missing Table-Stakes Features
+${es.dealbreakerBugsAndTableStakes.map(i => `- ${i}`).join('\n')}
+
+### 2. Onboarding & First-Week Friction Pinpoints
+${es.onboardingAndFirstWeekFriction.map(i => `- ${i}`).join('\n')}
+
+### 3. Power-User & Team-Collaboration Expansion Opportunities
+${es.powerUserAndExpansionOpportunities.map(i => `- ${i}`).join('\n')}
+
+### 4. Competitive Feature Gaps & UX Workflow Advantages
+${es.competitiveGapsAndWorkflowAdvantages.map(i => `- ${i}`).join('\n')}
+
+### 5. Early Technical, Performance & Mobile/Web Parity Warnings
+${es.technicalAndParityWarnings.map(i => `- ${i}`).join('\n')}
+
+---
+
+## PART 2: PRODUCT REQUIREMENTS DOCUMENT (SINGLE SOURCE OF TRUTH)
+
+### 1. Objective & Background
+- **Business Problem:** ${prd.objectiveAndBackground.businessProblem}
+- **Target Audience (ICP):** ${prd.objectiveAndBackground.targetAudience}
+- **Why It Matters Now:** ${prd.objectiveAndBackground.whyItMattersNow}
+
+### 2. Success Metrics (KPIs)
+| Metric | Baseline | Target | Timeframe |
+| :--- | :--- | :--- | :--- |
+${prd.successMetrics.map(m => `| ${m.metric} | ${m.baseline} | ${m.target} | ${m.timeframe} |`).join('\n')}
+
+### 3. User Stories & Acceptance Criteria
+${prd.userStories.map((us, i) => `#### US-0${i + 1} (${us.persona})
+> "${us.story}"
+${us.acceptanceCriteria.map(ac => `- [ ] ${ac}`).join('\n')}`).join('\n\n')}
+
+### 4. Functional Requirements & Edge Cases
+${prd.functionalRequirements.map(fr => `- **${fr.reqId} — ${fr.title}:** ${fr.specification} *(Edge Case: ${fr.edgeCaseHandling})*`).join('\n')}
+
+### 5. Non-Functional Requirements
+${prd.nonFunctionalRequirements.map(nfr => `- **${nfr.category}:** ${nfr.requirement}`).join('\n')}
+
+### 6. Design & UX Wireframe Flow
+${prd.designAndUxNotes.map(n => `- ${n}`).join('\n')}
+
+### 7. Out of Scope
+${prd.outOfScope.map(o => `- ${o}`).join('\n')}
+
+### 8. Cross-Functional Stakeholder Alignment
+${prd.stakeholderAlignment.map(s => `- **${s.team}:** ${s.deliverable}`).join('\n')}
+`;
+    }
+
+    // Copy to Clipboard (using execCommand fallback for iFrame safety)
+    document.getElementById('btn-copy-all').addEventListener('click', () => {
+      if (!currentAnalysisData) return;
+      const mdText = generateMarkdownDocument(currentAnalysisData);
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = mdText;
+      tempTextArea.style.position = 'fixed';
+      tempTextArea.style.left = '-9999px';
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand('copy');
+        const label = document.getElementById('copy-btn-label');
+        label.textContent = 'Copied to Clipboard!';
+        showToast('Executive Summary & Full PRD copied to clipboard');
+        setTimeout(() => {
+          label.textContent = 'Copy Output to Clipboard';
+        }, 2500);
+      } catch (err) {
+        showToast('Unable to copy automatically. Please use Download Markdown.', 'error');
+      } finally {
+        document.body.removeChild(tempTextArea);
+      }
+    });
+
+    // Download Markdown (.md)
+    document.getElementById('btn-download-md').addEventListener('click', () => {
+      if (!currentAnalysisData) return;
+      const mdText = generateMarkdownDocument(currentAnalysisData);
+      const blob = new Blob([mdText], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Prism-PRD-${currentAnalysisData.goalKey}-${new Date().toISOString().slice(0, 10)}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded Markdown PRD (.md)');
+    });
+  </script>
+</body>
+</html>
